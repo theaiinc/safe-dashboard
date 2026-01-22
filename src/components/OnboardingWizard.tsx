@@ -25,7 +25,6 @@ export default function OnboardingWizard({ isOpen, onComplete }: OnboardingWizar
   const totalFounderPercentage = founders.reduce((sum, f) => sum + f.percentage, 0);
   const isValidStep1 = companyName && founderValuation > 0;
   const isValidStep2 = founders.length > 0 && founders.every(f => f.name && f.percentage > 0) && Math.abs(totalFounderPercentage - 100) < 0.01;
-  const isValidStep3 = targetRaise > 0 && targetOwnership > 0 && targetOwnership <= 100;
 
   const handleAddFounder = () => {
     setFounders([...founders, { name: '', percentage: 0 }]);
@@ -41,12 +40,6 @@ export default function OnboardingWizard({ isOpen, onComplete }: OnboardingWizar
     setFounders(updated);
   };
 
-  const handleCalculateCap = () => {
-    if (targetRaise > 0 && targetOwnership > 0) {
-      const cap = calculatePostMoneyValuationCap(targetRaise, targetOwnership);
-      setCalculatedCap(cap);
-    }
-  };
 
   const handleComplete = () => {
     // Save founders to shareholders

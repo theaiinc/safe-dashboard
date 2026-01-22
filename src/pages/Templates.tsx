@@ -1,7 +1,6 @@
 import { useRef } from 'react';
-import { Printer, FileText, Download } from 'lucide-react';
+import { Printer, FileText } from 'lucide-react';
 import { useReactToPrint } from 'react-to-print';
-import { formatCurrency } from '../utils/calculations';
 
 export default function Templates() {
   return (

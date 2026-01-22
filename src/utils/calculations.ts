@@ -1,4 +1,4 @@
-import type { SAFE, CompanyCapitalization, FundingRound } from '../types';
+import type { SAFE } from '../types';
 
 /**
  * Calculate ownership percentage for a Post-Money SAFE

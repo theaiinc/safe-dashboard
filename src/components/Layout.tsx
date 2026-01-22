@@ -34,13 +34,14 @@ export default function Layout({ children }: LayoutProps) {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
-  const [needsOnboarding, setNeedsOnboarding] = useState(false);
+  // No changes needed here, just removing the unused state
 
   // Check if user needs onboarding (only show in sidebar, not auto-open)
   useEffect(() => {
-    const safes = loadSafes();
-    const shareholders = loadShareholders();
-    setNeedsOnboarding(safes.length === 0 && shareholders.length === 0);
+    // We could use this to set a local badge in the future, 
+    // but for now we're just loading the data to ensure it's available.
+    loadSafes();
+    loadShareholders();
   }, [location.pathname]);
 
   return (

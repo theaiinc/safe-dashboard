@@ -1,10 +1,17 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Plus, Edit, Trash2, FileText, X, Save, HelpCircle, Eye } from 'lucide-react';
+import { 
+  Plus, 
+  Edit, 
+  Trash2, 
+  FileText, 
+  X, 
+  Save, 
+  Eye 
+} from 'lucide-react';
 import { loadSafes, saveSafes, loadShareholders } from '../utils/storage';
 import { 
   calculateOwnershipPercentage,
   calculateSafePrice,
-  calculateCompanyCapitalization,
   formatCurrency,
   formatPercentage
 } from '../utils/calculations';
@@ -58,7 +65,8 @@ export default function SAFEs() {
     }
 
     const shareholders = loadShareholders();
-    const existingSafes = loadSafes().filter(s => s.status === 'active' && s.id !== editingSafe?.id);
+    const allSafes: SAFE[] = loadSafes();
+    const existingSafes = allSafes.filter(s => s.status === 'active');
     
     // Calculate current ownership
     const totalCurrentOwnership = shareholders.reduce((sum, sh) => sum + sh.ownershipPercentage, 0);
@@ -71,9 +79,12 @@ export default function SAFEs() {
     const currentFounderOwnership = totalCurrentOwnership - currentSafeOwnership;
 
     // Calculate new ownership with this SAFE
+    const purchaseAmount = formData.purchaseAmount || 0;
+    const postMoneyValuationCap = formData.postMoneyValuationCap || 0;
+
     const newSafeOwnership = calculateOwnershipPercentage(
-      formData.purchaseAmount,
-      formData.postMoneyValuationCap
+      purchaseAmount,
+      postMoneyValuationCap
     );
 
     // Calculate dilution: when new SAFE owns X%, everyone else is diluted by (100 - X) / 100
@@ -86,7 +97,7 @@ export default function SAFEs() {
     // Calculate estimated share price
     // For preview, we'll use a simplified calculation
     const estimatedCompanyCapitalization = 10000000; // Default 10M shares
-    const safePrice = calculateSafePrice(formData.postMoneyValuationCap, estimatedCompanyCapitalization);
+    const safePrice = calculateSafePrice(postMoneyValuationCap, estimatedCompanyCapitalization);
 
     return {
       current: {
@@ -101,7 +112,7 @@ export default function SAFEs() {
         total: newFounderOwnership + dilutedExistingSafeOwnership + newSafeOwnership,
       },
       safePrice,
-      estimatedShares: formData.purchaseAmount / safePrice,
+      estimatedShares: purchaseAmount / safePrice,
     };
   }, [formData.postMoneyValuationCap, formData.purchaseAmount, formData.safeType, editingSafe]);
 
