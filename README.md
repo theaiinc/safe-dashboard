@@ -2,6 +2,8 @@
 
 A comprehensive, fast, and intuitive dashboard for tracking SAFE (Simple Agreement for Future Equity) agreements, shareholders, and funding rounds. Built with a **privacy-first** approach, ensuring your sensitive financial data remains yours.
 
+[**Live Demo**](https://safe-dashboard-three-tau.vercel.app/)
+
 ## 🛡️ Data Privacy & Safety
 
 Data safety is the core of SAFE Dashboard. Unlike traditional equity management tools, your data is **never sent to or stored on our servers**.

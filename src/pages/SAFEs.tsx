@@ -351,44 +351,42 @@ export default function SAFEs() {
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto">
-          <div className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
-            <div
-              className="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75"
-              onClick={handleCloseModal}
-            ></div>
+        <div className="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-4 sm:p-6">
+          <div
+            className="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75"
+            onClick={handleCloseModal}
+          ></div>
 
-            {/* This element is to trick the browser into centering the modal contents. */}
-            <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+          <div className="relative bg-white rounded-xl shadow-2xl transform transition-all w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+            {/* Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+              <h3 className="text-xl font-bold text-gray-900">
+                {editingSafe ? 'Edit SAFE' : 'New SAFE'}
+              </h3>
+              <button
+                onClick={handleCloseModal}
+                className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
 
-            <div className="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-3xl sm:w-full max-h-[90vh] flex flex-col">
-              <div className="bg-white px-6 pt-6 pb-4 overflow-y-auto flex-1">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-2xl font-bold text-gray-900">
-                    {editingSafe ? 'Edit SAFE' : 'New SAFE'}
-                  </h3>
-                  <button
-                    onClick={handleCloseModal}
-                    className="text-gray-400 hover:text-gray-500"
-                  >
-                    <X className="h-6 w-6" />
-                  </button>
+            {/* Content */}
+            <div className="p-6 overflow-y-auto flex-1">
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">
+                    Investor Name *
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.investorName || ''}
+                    onChange={(e) => setFormData({ ...formData, investorName: e.target.value })}
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                  />
                 </div>
 
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">
-                      Investor Name *
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.investorName || ''}
-                      onChange={(e) => setFormData({ ...formData, investorName: e.target.value })}
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-4">
                   <div>
                     <div className="flex items-center gap-2">
                       <label className="block text-sm font-medium text-gray-700">
@@ -410,173 +408,172 @@ export default function SAFEs() {
                     />
                   </div>
 
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700">
-                        SAFE Type *
-                      </label>
-                      <select
-                        value={formData.safeType || 'post-money-cap'}
-                        onChange={(e) =>
-                          setFormData({ ...formData, safeType: e.target.value as SAFEType })
-                        }
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                      >
-                        <option value="post-money-cap">Post-Money Valuation Cap</option>
-                        <option value="pre-money-cap">Pre-Money Valuation Cap</option>
-                        <option value="discount-only">Discount Only</option>
-                        <option value="mfn-only">MFN Only</option>
-                        <option value="cap-and-discount">Cap & Discount</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {(formData.safeType === 'post-money-cap' ||
-                    formData.safeType === 'cap-and-discount') && (
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <label className="block text-sm font-medium text-gray-700">
-                          Post-Money Valuation Cap ($)
-                        </label>
-                        <HelpTooltip 
-                          title="Post-Money Valuation Cap"
-                          content="This is the maximum valuation at which the SAFE will convert. If you want to raise $1M and sell 15% ownership, your Post-Money Valuation Cap should be $6.7M ($1M ÷ 15% = $6.7M). Use the Calculators page to help figure this out!"
-                        />
-                      </div>
-                      <input
-                        type="number"
-                        value={formData.postMoneyValuationCap || ''}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            postMoneyValuationCap: parseFloat(e.target.value) || undefined,
-                          })
-                        }
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                        placeholder="e.g., 6700000"
-                      />
-                      {formData.postMoneyValuationCap && formData.purchaseAmount && (
-                        <div className="mt-2 p-3 bg-green-50 border border-green-200 rounded-lg">
-                          <p className="text-sm text-green-900">
-                            <strong>Estimated ownership:</strong>{' '}
-                            {formatPercentage(
-                              calculateOwnershipPercentage(
-                                formData.purchaseAmount,
-                                formData.postMoneyValuationCap
-                              )
-                            )}
-                          </p>
-                          <p className="text-xs text-green-700 mt-1">
-                            This investor will own this percentage of your company (before future dilution)
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {formData.safeType === 'pre-money-cap' && (
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700">
-                        Pre-Money Valuation Cap ($)
-                      </label>
-                      <input
-                        type="number"
-                        value={formData.preMoneyValuationCap || ''}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            preMoneyValuationCap: parseFloat(e.target.value) || undefined,
-                          })
-                        }
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                      />
-                    </div>
-                  )}
-
-                  {(formData.safeType === 'discount-only' ||
-                    formData.safeType === 'cap-and-discount') && (
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700">
-                        Discount Rate (%)
-                      </label>
-                      <input
-                        type="number"
-                        step="0.1"
-                        value={formData.discountRate ? formData.discountRate * 100 : ''}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            discountRate: parseFloat(e.target.value) / 100 || undefined,
-                          })
-                        }
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                      />
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700">Issue Date</label>
-                      <input
-                        type="date"
-                        value={formData.issueDate || ''}
-                        onChange={(e) => setFormData({ ...formData, issueDate: e.target.value })}
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700">Status</label>
-                      <select
-                        value={formData.status || 'active'}
-                        onChange={(e) =>
-                          setFormData({ ...formData, status: e.target.value as SAFE['status'] })
-                        }
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                      >
-                        <option value="active">Active</option>
-                        <option value="converted">Converted</option>
-                        <option value="cancelled">Cancelled</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center">
-                    <input
-                      type="checkbox"
-                      id="proRata"
-                      checked={formData.hasProRataRights || false}
-                      onChange={(e) =>
-                        setFormData({ ...formData, hasProRataRights: e.target.checked })
-                      }
-                      className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                    />
-                    <label htmlFor="proRata" className="ml-2 block text-sm text-gray-700">
-                      Has Pro Rata Rights
-                    </label>
-                    <span className="ml-2">
-                      <HelpTooltip 
-                        title="Pro Rata Rights"
-                        content="Pro Rata Rights allow the investor to participate in future funding rounds (like Series A) to maintain their ownership percentage. For example, if they own 10% and you raise a $5M Series A, they can invest $500k to keep their 10% ownership. This is optional and provided via a side letter. Be careful - granting pro rata rights can increase dilution in future rounds. Use the Pro Rata Calculator to see the impact."
-                        position="top"
-                      />
-                    </span>
-                  </div>
-
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">Notes</label>
-                    <textarea
-                      value={formData.notes || ''}
-                      onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                      rows={3}
+                    <label className="block text-sm font-medium text-gray-700">
+                      SAFE Type *
+                    </label>
+                    <select
+                      value={formData.safeType || 'post-money-cap'}
+                      onChange={(e) =>
+                        setFormData({ ...formData, safeType: e.target.value as SAFEType })
+                      }
+                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                    >
+                      <option value="post-money-cap">Post-Money Valuation Cap</option>
+                      <option value="pre-money-cap">Pre-Money Valuation Cap</option>
+                      <option value="discount-only">Discount Only</option>
+                      <option value="mfn-only">MFN Only</option>
+                      <option value="cap-and-discount">Cap & Discount</option>
+                    </select>
+                  </div>
+                </div>
+
+                {(formData.safeType === 'post-money-cap' ||
+                  formData.safeType === 'cap-and-discount') && (
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <label className="block text-sm font-medium text-gray-700">
+                        Post-Money Valuation Cap ($)
+                      </label>
+                      <HelpTooltip 
+                        title="Post-Money Valuation Cap"
+                        content="This is the maximum valuation at which the SAFE will convert. If you want to raise $1M and sell 15% ownership, your Post-Money Valuation Cap should be $6.7M ($1M ÷ 15% = $6.7M). Use the Calculators page to help figure this out!"
+                      />
+                    </div>
+                    <input
+                      type="number"
+                      value={formData.postMoneyValuationCap || ''}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          postMoneyValuationCap: parseFloat(e.target.value) || undefined,
+                        })
+                      }
+                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                      placeholder="e.g., 6700000"
+                    />
+                    {formData.postMoneyValuationCap && formData.purchaseAmount && (
+                      <div className="mt-2 p-3 bg-green-50 border border-green-200 rounded-lg">
+                        <p className="text-sm text-green-900">
+                          <strong>Estimated ownership:</strong>{' '}
+                          {formatPercentage(
+                            calculateOwnershipPercentage(
+                              formData.purchaseAmount,
+                              formData.postMoneyValuationCap
+                            )
+                          )}
+                        </p>
+                        <p className="text-xs text-green-700 mt-1">
+                          This investor will own this percentage of your company (before future dilution)
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {formData.safeType === 'pre-money-cap' && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">
+                      Pre-Money Valuation Cap ($)
+                    </label>
+                    <input
+                      type="number"
+                      value={formData.preMoneyValuationCap || ''}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          preMoneyValuationCap: parseFloat(e.target.value) || undefined,
+                        })
+                      }
                       className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                     />
                   </div>
+                )}
+
+                {(formData.safeType === 'discount-only' ||
+                  formData.safeType === 'cap-and-discount') && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">
+                      Discount Rate (%)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={formData.discountRate ? formData.discountRate * 100 : ''}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          discountRate: parseFloat(e.target.value) / 100 || undefined,
+                        })
+                      }
+                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                    />
+                  </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Issue Date</label>
+                    <input
+                      type="date"
+                      value={formData.issueDate || ''}
+                      onChange={(e) => setFormData({ ...formData, issueDate: e.target.value })}
+                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Status</label>
+                    <select
+                      value={formData.status || 'active'}
+                      onChange={(e) =>
+                        setFormData({ ...formData, status: e.target.value as SAFE['status'] })
+                      }
+                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                    >
+                      <option value="active">Active</option>
+                      <option value="converted">Converted</option>
+                      <option value="cancelled">Cancelled</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="flex items-center">
+                  <input
+                    type="checkbox"
+                    id="proRata"
+                    checked={formData.hasProRataRights || false}
+                    onChange={(e) =>
+                      setFormData({ ...formData, hasProRataRights: e.target.checked })
+                    }
+                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                  />
+                  <label htmlFor="proRata" className="ml-2 block text-sm text-gray-700">
+                    Has Pro Rata Rights
+                  </label>
+                  <span className="ml-2">
+                    <HelpTooltip 
+                      title="Pro Rata Rights"
+                      content="Pro Rata Rights allow the investor to participate in future funding rounds (like Series A) to maintain their ownership percentage. For example, if they own 10% and you raise a $5M Series A, they can invest $500k to keep their 10% ownership. This is optional and provided via a side letter. Be careful - granting pro rata rights can increase dilution in future rounds. Use the Pro Rata Calculator to see the impact."
+                      position="top"
+                    />
+                  </span>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Notes</label>
+                  <textarea
+                    value={formData.notes || ''}
+                    onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                    rows={3}
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                  />
                 </div>
               </div>
 
               {/* Preview Section */}
               {!editingSafe && (
-                <div className="border-t border-gray-200 px-6 py-4 flex-shrink-0">
+                <div className="mt-6 border-t border-gray-200 pt-6">
                   {previewData ? (
                     <div className="bg-blue-50 border border-blue-200 rounded-lg px-6 py-4">
                       <div className="flex items-center mb-4">
@@ -584,91 +581,75 @@ export default function SAFEs() {
                         <h3 className="text-lg font-semibold text-gray-900">Preview: Impact of This SAFE</h3>
                       </div>
                   
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
-                    {/* Ownership Distribution */}
-                    <div>
-                      <h4 className="text-sm font-semibold text-gray-700 mb-3">Ownership Distribution</h4>
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between p-2 bg-white rounded">
-                          <span className="text-sm text-gray-600">Founders</span>
-                          <div className="flex items-center gap-3">
-                            <span className="text-sm text-gray-500 line-through">
-                              {formatPercentage(previewData.current.founders)}
-                            </span>
-                            <span className="text-sm font-semibold text-gray-900">
-                              {formatPercentage(previewData.new.founders)}
-                            </span>
-                          </div>
-                        </div>
-                        {previewData.current.existingSafes > 0 && (
-                          <div className="flex items-center justify-between p-2 bg-white rounded">
-                            <span className="text-sm text-gray-600">Existing SAFEs</span>
-                            <div className="flex items-center gap-3">
-                              <span className="text-sm text-gray-500 line-through">
-                                {formatPercentage(previewData.current.existingSafes)}
-                              </span>
-                              <span className="text-sm font-semibold text-gray-900">
-                                {formatPercentage(previewData.new.existingSafes)}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                        {/* Ownership Distribution */}
+                        <div>
+                          <h4 className="text-sm font-semibold text-gray-700 mb-3">Ownership Distribution</h4>
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between p-2 bg-white rounded">
+                              <span className="text-sm text-gray-600">Founders</span>
+                              <div className="flex items-center gap-3">
+                                <span className="text-sm text-gray-500 line-through">
+                                  {formatPercentage(previewData.current.founders)}
+                                </span>
+                                <span className="text-sm font-semibold text-gray-900">
+                                  {formatPercentage(previewData.new.founders)}
+                                </span>
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-between p-2 bg-white rounded">
+                              <span className="text-sm text-gray-600">Existing SAFEs</span>
+                              <div className="flex items-center gap-3">
+                                <span className="text-sm text-gray-500 line-through">
+                                  {formatPercentage(previewData.current.existingSafes)}
+                                </span>
+                                <span className="text-sm font-semibold text-gray-900">
+                                  {formatPercentage(previewData.new.existingSafes)}
+                                </span>
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-between p-2 bg-blue-100 rounded border border-blue-200">
+                              <span className="text-sm font-semibold text-blue-800">New SAFE</span>
+                              <span className="text-sm font-bold text-blue-900">
+                                {formatPercentage(previewData.new.newSafe)}
                               </span>
                             </div>
                           </div>
-                        )}
-                        <div className="flex items-center justify-between p-2 bg-green-50 border border-green-200 rounded">
-                          <span className="text-sm font-medium text-green-900">This New SAFE</span>
-                          <span className="text-sm font-bold text-green-900">
-                            {formatPercentage(previewData.new.newSafe)}
-                          </span>
                         </div>
-                        <div className="flex items-center justify-between p-2 bg-gray-100 rounded border-t-2 border-gray-300">
-                          <span className="text-sm font-semibold text-gray-900">Total Ownership</span>
-                          <span className="text-sm font-bold text-gray-900">
-                            {formatPercentage(previewData.new.total)}
-                          </span>
+
+                        {/* Conversion Preview */}
+                        <div>
+                          <h4 className="text-sm font-semibold text-gray-700 mb-3">Estimated Conversion</h4>
+                          <div className="bg-white p-3 rounded space-y-3">
+                            <div>
+                              <p className="text-xs text-gray-500 uppercase font-medium">Safe Price Per Share</p>
+                              <p className="text-lg font-bold text-gray-900">{formatCurrency(previewData.safePrice)}</p>
+                            </div>
+                            <div>
+                              <p className="text-xs text-gray-500 uppercase font-medium">Estimated Shares</p>
+                              <p className="text-lg font-bold text-gray-900">
+                                {Math.round(previewData.estimatedShares).toLocaleString()}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded">
+                            <p className="text-xs text-yellow-800">
+                              <strong>Note:</strong> Actual share price will be calculated at conversion based on 
+                              the Equity Financing terms and Company Capitalization at that time.
+                            </p>
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    {/* Share Price & Details */}
-                    <div>
-                      <h4 className="text-sm font-semibold text-gray-700 mb-3">Estimated Share Price</h4>
-                      <div className="space-y-3">
-                        <div className="p-3 bg-white rounded border border-gray-200">
-                          <p className="text-xs text-gray-600 mb-1">Safe Price (estimated)</p>
-                          <p className="text-xl font-bold text-gray-900">
-                            ${previewData.safePrice.toFixed(4)}
-                          </p>
-                          <p className="text-xs text-gray-500 mt-1">
-                            Based on Post-Money Valuation Cap ÷ Company Capitalization
-                          </p>
-                        </div>
-                        <div className="p-3 bg-white rounded border border-gray-200">
-                          <p className="text-xs text-gray-600 mb-1">Estimated Shares</p>
-                          <p className="text-lg font-semibold text-gray-900">
-                            {previewData.estimatedShares.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                          </p>
-                          <p className="text-xs text-gray-500 mt-1">
-                            {formatCurrency(formData.purchaseAmount || 0)} ÷ ${previewData.safePrice.toFixed(4)}
-                          </p>
-                        </div>
-                        <div className="p-3 bg-yellow-50 border border-yellow-200 rounded">
-                          <p className="text-xs text-yellow-800">
-                            <strong>Note:</strong> Actual share price will be calculated at conversion based on 
-                            the Equity Financing terms and Company Capitalization at that time.
-                          </p>
-                        </div>
+                      <div className="mt-4 p-3 bg-white rounded border border-blue-200">
+                        <p className="text-xs text-gray-700">
+                          <strong>What this means:</strong> After adding this SAFE, your founders' ownership will 
+                          be diluted from {formatPercentage(previewData.current.founders)} to{' '}
+                          {formatPercentage(previewData.new.founders)}. The new investor will own{' '}
+                          {formatPercentage(previewData.new.newSafe)} of the company (before future dilution from 
+                          additional funding rounds).
+                        </p>
                       </div>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 p-3 bg-white rounded border border-blue-200">
-                    <p className="text-xs text-gray-700">
-                      <strong>What this means:</strong> After adding this SAFE, your founders' ownership will 
-                      be diluted from {formatPercentage(previewData.current.founders)} to{' '}
-                      {formatPercentage(previewData.new.founders)}. The new investor will own{' '}
-                      {formatPercentage(previewData.new.newSafe)} of the company (before future dilution from 
-                      additional funding rounds).
-                    </p>
-                  </div>
                     </div>
                   ) : (
                     <div className="bg-gray-50 border border-gray-200 rounded-lg px-6 py-4">
@@ -688,22 +669,23 @@ export default function SAFEs() {
                   )}
                 </div>
               )}
+            </div>
 
-              <div className="bg-gray-50 px-6 py-4 flex justify-end space-x-3 flex-shrink-0 border-t border-gray-200">
-                <button
-                  onClick={handleCloseModal}
-                  className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleSave}
-                  className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700"
-                >
-                  <Save className="mr-2 h-4 w-4" />
-                  Save
-                </button>
-              </div>
+            {/* Footer */}
+            <div className="bg-gray-50 px-6 py-4 flex justify-end space-x-3 flex-shrink-0 border-t border-gray-200">
+              <button
+                onClick={handleCloseModal}
+                className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSave}
+                className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700"
+              >
+                <Save className="mr-2 h-4 w-4" />
+                Save
+              </button>
             </div>
           </div>
         </div>

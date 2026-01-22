@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Plus, Edit, Trash2, TrendingUp } from 'lucide-react';
+import { Plus, Edit, Trash2, TrendingUp, X } from 'lucide-react';
 import HelpTooltip from '../components/HelpTooltip';
 import { loadFundingRounds, saveFundingRounds } from '../utils/storage';
 import { formatCurrency } from '../utils/calculations';
@@ -224,208 +224,214 @@ export default function FundingRounds() {
 
       {/* Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto">
-          <div className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
-            <div
-              className="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75"
-              onClick={() => setIsModalOpen(false)}
-            ></div>
+        <div className="fixed inset-0 z-50 overflow-hidden flex items-center justify-center p-4 sm:p-6">
+          <div
+            className="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75"
+            onClick={() => setIsModalOpen(false)}
+          ></div>
 
-            {/* This element is to trick the browser into centering the modal contents. */}
-            <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+          <div className="relative bg-white rounded-xl shadow-2xl transform transition-all w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+            {/* Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+              <h3 className="text-xl font-bold text-gray-900">
+                {editingRound ? 'Edit Funding Round' : 'New Funding Round'}
+              </h3>
+              <button
+                onClick={() => setIsModalOpen(false)}
+                className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
 
-            <div className="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-3xl sm:w-full">
-              <div className="bg-white px-6 pt-6 pb-4 max-h-[80vh] overflow-y-auto">
-                <h3 className="text-2xl font-bold text-gray-900 mb-4">
-                  {editingRound ? 'Edit Funding Round' : 'New Funding Round'}
-                </h3>
-
-                <div className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700">Round Name *</label>
-                      <input
-                        type="text"
-                        value={formData.roundName || ''}
-                        onChange={(e) => setFormData({ ...formData, roundName: e.target.value })}
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                      />
-                    </div>
-
-                    <div>
-                      <div className="flex items-center gap-1">
-                        <label className="block text-sm font-medium text-gray-700">Round Type *</label>
-                        <HelpTooltip 
-                          content="The stage of the funding round (e.g., Seed, Series A)."
-                          title="Round Type"
-                        />
-                      </div>
-                      <select
-                        value={formData.roundType || 'series-a'}
-                        onChange={(e) =>
-                          setFormData({ ...formData, roundType: e.target.value as RoundType })
-                        }
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                      >
-                        <option value="seed">Seed</option>
-                        <option value="series-a">Series A</option>
-                        <option value="series-b">Series B</option>
-                        <option value="series-c">Series C</option>
-                        <option value="bridge">Bridge</option>
-                        <option value="other">Other</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-4">
-                    <div>
-                      <div className="flex items-center gap-1">
-                        <label className="block text-sm font-medium text-gray-700">
-                          Total Raised ($) *
-                        </label>
-                        <HelpTooltip 
-                          content="The total amount of capital invested in this round, including SAFE conversions."
-                          title="Total Raised"
-                        />
-                      </div>
-                      <input
-                        type="number"
-                        value={formData.totalRaised || ''}
-                        onChange={(e) => {
-                          const raised = parseFloat(e.target.value) || 0;
-                          const preMoney = formData.preMoneyValuation || 0;
-                          setFormData({
-                            ...formData,
-                            totalRaised: raised,
-                            postMoneyValuation: preMoney + raised,
-                          });
-                        }}
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                      />
-                    </div>
-
-                    <div>
-                      <div className="flex items-center gap-1">
-                        <label className="block text-sm font-medium text-gray-700">
-                          Pre-Money Valuation ($)
-                        </label>
-                        <HelpTooltip 
-                          content="The agreed-upon value of the company before the new investment and SAFE conversions are added."
-                          title="Pre-Money Valuation"
-                        />
-                      </div>
-                      <input
-                        type="number"
-                        value={formData.preMoneyValuation || ''}
-                        onChange={(e) => {
-                          const preMoney = parseFloat(e.target.value) || 0;
-                          const raised = formData.totalRaised || 0;
-                          setFormData({
-                            ...formData,
-                            preMoneyValuation: preMoney,
-                            postMoneyValuation: preMoney + raised,
-                          });
-                        }}
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                      />
-                    </div>
-
-                    <div>
-                      <div className="flex items-center gap-1">
-                        <label className="block text-sm font-medium text-gray-700">
-                          Post-Money Valuation ($)
-                        </label>
-                        <HelpTooltip 
-                          content="The value of the company after the new investment. This is automatically calculated as Pre-Money Valuation + Total Raised."
-                          title="Post-Money Valuation"
-                        />
-                      </div>
-                      <input
-                        type="number"
-                        value={formData.postMoneyValuation || ''}
-                        readOnly
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm bg-gray-50"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700">Date</label>
-                      <input
-                        type="date"
-                        value={formData.date || ''}
-                        onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                      />
-                    </div>
-
-                    <div>
-                      <div className="flex items-center gap-1">
-                        <label className="block text-sm font-medium text-gray-700">
-                          Option Pool Target (%)
-                        </label>
-                        <HelpTooltip 
-                          content="The target percentage of the post-money cap table that should be reserved for the employee option pool after this round."
-                          title="Option Pool Target"
-                        />
-                      </div>
-                      <input
-                        type="number"
-                        step="0.1"
-                        value={formData.targetOptionPoolPercentage || 10}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            targetOptionPoolPercentage: parseFloat(e.target.value) || 10,
-                          })
-                        }
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                      />
-                    </div>
-                  </div>
-
+            {/* Content */}
+            <div className="p-6 overflow-y-auto flex-1">
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">Lead Investor</label>
+                    <label className="block text-sm font-medium text-gray-700">Round Name *</label>
                     <input
                       type="text"
-                      value={formData.leadInvestor || ''}
-                      onChange={(e) => setFormData({ ...formData, leadInvestor: e.target.value })}
+                      value={formData.roundName || ''}
+                      onChange={(e) => setFormData({ ...formData, roundName: e.target.value })}
                       className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">
-                      Standard Preferred Stock Series
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.standardPreferredStockSeries || ''}
+                    <div className="flex items-center gap-1">
+                      <label className="block text-sm font-medium text-gray-700">Round Type *</label>
+                      <HelpTooltip 
+                        content="The stage of the funding round (e.g., Seed, Series A)."
+                        title="Round Type"
+                      />
+                    </div>
+                    <select
+                      value={formData.roundType || 'series-a'}
                       onChange={(e) =>
-                        setFormData({ ...formData, standardPreferredStockSeries: e.target.value })
+                        setFormData({ ...formData, roundType: e.target.value as RoundType })
                       }
-                      placeholder="e.g., Series A"
+                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                    >
+                      <option value="seed">Seed</option>
+                      <option value="series-a">Series A</option>
+                      <option value="series-b">Series B</option>
+                      <option value="series-c">Series C</option>
+                      <option value="bridge">Bridge</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-4">
+                  <div>
+                    <div className="flex items-center gap-1">
+                      <label className="block text-sm font-medium text-gray-700">
+                        Total Raised ($) *
+                      </label>
+                      <HelpTooltip 
+                        content="The total amount of capital invested in this round, including SAFE conversions."
+                        title="Total Raised"
+                      />
+                    </div>
+                    <input
+                      type="number"
+                      value={formData.totalRaised || ''}
+                      onChange={(e) => {
+                        const raised = parseFloat(e.target.value) || 0;
+                        const preMoney = formData.preMoneyValuation || 0;
+                        setFormData({
+                          ...formData,
+                          totalRaised: raised,
+                          postMoneyValuation: preMoney + raised,
+                        });
+                      }}
+                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex items-center gap-1">
+                      <label className="block text-sm font-medium text-gray-700">
+                        Pre-Money Valuation ($)
+                      </label>
+                      <HelpTooltip 
+                        content="The agreed-upon value of the company before the new investment and SAFE conversions are added."
+                        title="Pre-Money Valuation"
+                      />
+                    </div>
+                    <input
+                      type="number"
+                      value={formData.preMoneyValuation || ''}
+                      onChange={(e) => {
+                        const preMoney = parseFloat(e.target.value) || 0;
+                        const raised = formData.totalRaised || 0;
+                        setFormData({
+                          ...formData,
+                          preMoneyValuation: preMoney,
+                          postMoneyValuation: preMoney + raised,
+                        });
+                      }}
+                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex items-center gap-1">
+                      <label className="block text-sm font-medium text-gray-700">
+                        Post-Money Valuation ($)
+                      </label>
+                      <HelpTooltip 
+                        content="The value of the company after the new investment. This is automatically calculated as Pre-Money Valuation + Total Raised."
+                        title="Post-Money Valuation"
+                      />
+                    </div>
+                    <input
+                      type="number"
+                      value={formData.postMoneyValuation || ''}
+                      readOnly
+                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm bg-gray-50"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Date</label>
+                    <input
+                      type="date"
+                      value={formData.date || ''}
+                      onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="flex items-center gap-1">
+                      <label className="block text-sm font-medium text-gray-700">
+                        Option Pool Target (%)
+                      </label>
+                      <HelpTooltip 
+                        content="The target percentage of the post-money cap table that should be reserved for the employee option pool after this round."
+                        title="Option Pool Target"
+                      />
+                    </div>
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={formData.targetOptionPoolPercentage || 10}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          targetOptionPoolPercentage: parseFloat(e.target.value) || 10,
+                        })
+                      }
                       className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                     />
                   </div>
                 </div>
-              </div>
 
-              <div className="bg-gray-50 px-6 py-4 flex justify-end space-x-3">
-                <button
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleSave}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700"
-                >
-                  Save
-                </button>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Lead Investor</label>
+                  <input
+                    type="text"
+                    value={formData.leadInvestor || ''}
+                    onChange={(e) => setFormData({ ...formData, leadInvestor: e.target.value })}
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">
+                    Standard Preferred Stock Series
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.standardPreferredStockSeries || ''}
+                    onChange={(e) =>
+                      setFormData({ ...formData, standardPreferredStockSeries: e.target.value })
+                    }
+                    placeholder="e.g., Series A"
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                  />
+                </div>
               </div>
+            </div>
+
+            {/* Footer */}
+            <div className="bg-gray-50 px-6 py-4 flex justify-end space-x-3 border-t border-gray-200">
+              <button
+                onClick={() => setIsModalOpen(false)}
+                className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSave}
+                className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 shadow-sm"
+              >
+                Save
+              </button>
             </div>
           </div>
         </div>
