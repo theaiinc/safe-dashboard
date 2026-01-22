@@ -1,0 +1,11 @@
+name: Contribution
+description: Let us know you're working on something
+labels: [contribution]
+body:
+  - type: textarea
+    id: work
+    attributes:
+      label: What are you working on?
+      description: A brief summary of your planned contribution.
+    validations:
+      required: true
